@@ -1,0 +1,50 @@
+version: 2
+
+models:
+
+  - name: dim_categories
+    columns:
+      - name: category_id
+        tests:
+          - not_null
+          - unique
+
+  - name: dim_customers
+    columns:
+      - name: customer_id
+        tests:
+          - not_null
+          - unique
+
+  - name: dim_employees
+    columns:
+      - name: employee_id
+        tests:
+          - not_null
+          - unique
+
+      - name: reports_to
+        tests:
+          - relationships:
+              to: ref('dim_employees')
+              field: employee_id
+
+  - name: dim_products
+    columns:
+      - name: product_id
+        tests:
+          - not_null
+          - unique
+
+      - name: category_id
+        tests:
+          - relationships:
+              to: ref('dim_categories')
+              field: category_id
+
+  - name: dim_shippers
+    columns:
+      - name: shipper_id
+        tests:
+          - not_null
+          - unique

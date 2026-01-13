@@ -1,0 +1,16 @@
+# dbt generated directories
+target/
+logs/
+dbt_packages/
+
+# dbt artifacts
+*.log
+*.json
+
+# OS / editor junk
+.DS_Store
+.vscode/
+.idea/
+
+# Python
+__pycache__/

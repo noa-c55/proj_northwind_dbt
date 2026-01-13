@@ -1,0 +1,144 @@
+version: 2
+
+models:
+
+  - name: stg_categories
+    description: Categories table (staging)
+    columns:
+      - name: category_id
+        description: Primary key of category
+        tests:
+          - not_null
+          - unique
+
+      - name: category_name
+        tests:
+          - not_null
+
+  - name: stg_customers
+    description: Customers table (staging)
+    columns:
+      - name: customer_id
+        description: Primary key of customer
+        tests:
+          - not_null
+          - unique
+
+      - name: company_name
+        tests:
+          - not_null
+
+  - name: stg_employees
+    description: Employees table (staging)
+    columns:
+      - name: employee_id
+        description: Primary key of employee
+        tests:
+          - not_null
+          - unique
+
+      - name: reports_to
+        description: Employee ID of the direct manager (self-referencing FK)
+        tests:
+          - relationships:
+              to: ref('stg_employees')
+              field: employee_id
+
+  - name: stg_shippers
+    description: Shippers table (staging)
+    columns:
+      - name: shipper_id
+        description: Primary key of shipper
+        tests:
+          - not_null
+          - unique
+
+  - name: stg_products
+    description: Products table (staging)
+    columns:
+      - name: product_id
+        description: Primary key of product
+        tests:
+          - not_null
+          - unique
+
+      - name: category_id
+        description: Category foreign key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_categories')
+              field: category_id
+
+      - name: unit_price
+        description: Product unit price
+        tests:
+          - not_null
+
+      - name: discontinued
+        description: Product discontinued flag
+        tests:
+          - accepted_values:
+              values: [0, 1]
+
+  - name: stg_orders
+    description: Orders table (staging)
+    columns:
+      - name: order_id
+        description: Primary key of order
+        tests:
+          - not_null
+          - unique
+
+      - name: customer_id
+        description: Customer foreign key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+
+      - name: order_date
+        description: Date order was placed
+        tests:
+          - not_null
+
+  - name: stg_order_details
+    description: Order details table (staging – line items)
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - order_id
+            - product_id
+
+    columns:
+      - name: order_id
+        description: Order foreign key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+
+      - name: product_id
+        description: Product foreign key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_products')
+              field: product_id
+
+      - name: quantity
+        description: Quantity ordered
+        tests:
+          - not_null
+
+      - name: unit_price
+        description: Unit price at time of order
+        tests:
+          - not_null
+
+      - name: discount
+        description: Discount applied to order line
+        tests:
+          - not_null

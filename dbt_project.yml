@@ -1,0 +1,29 @@
+name: 'proj_northwind_dbt'
+version: '1.0'
+config-version: 2
+
+profile: 'proj_northwind_dbt'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_modules"
+
+seeds:
+  proj_northwind_dbt:
+    header: true
+    quote_columns: false
+
+models:
+  proj_northwind_dbt:
+    proj_northwind_dbt:
+      stg:
+        materialized: view
+      dim:
+        materialized: table
+      fact:
+        materialized: table

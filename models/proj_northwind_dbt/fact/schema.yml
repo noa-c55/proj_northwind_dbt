@@ -1,0 +1,50 @@
+version: 2
+
+models:
+
+  - name: fact_order_items
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - order_id
+            - product_id
+
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('fact_orders')
+              field: order_id
+
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_products')
+              field: product_id
+
+  - name: fact_orders
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+          - unique
+
+      - name: customer_id
+        tests:
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_id
+
+      - name: employee_id
+        tests:
+          - relationships:
+              to: ref('dim_employees')
+              field: employee_id
+
+      - name: shipper_id
+        tests:
+          - relationships:
+              to: ref('dim_shippers')
+              field: shipper_id
